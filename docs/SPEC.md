@@ -49,16 +49,17 @@ These are the decisions agreed with the owner. If something here changes, update
 
 ## Yen rate
 - Shown as "¥155 per $1" (USD/JPY)
-- Daily ECB reference rate from Frankfurter (free, no key)
-- No chart and no converter for now
+- Daily reference rate from Frankfurter v2 (free, no key, CORS open)
+- Change vs yesterday and over 30 days, a 30-day sparkline with low/high, and two fixed conversions ($100, ¥10,000). Arrows are neutral (no good/bad colouring).
 
 ## World clocks
 - JST, the US time zones (Eastern, Central, Mountain, Pacific, Alaska, Hawaii) and England (Europe/London, which follows UK summer time)
-- Visual style to be decided when UI work starts
+- Style: glass tiles with a small analog face, a sun/moon icon for day or night there, the time, whether it is yesterday/today relative to Zushi, and the hour offset with the zone abbreviation. Zushi is the large tile at the top.
 
 ## Train status
 - JR Yokosuka Line and Keikyu lines: normal, delayed or suspended, with the reason when available
-- Source: ODPT (Public Transportation Open Data Center) with a free developer key, served through a small Cloudflare Worker (the owner already has a Cloudflare account). The worker holds the key as a secret, caches responses for a few minutes and adds CORS headers. Confirm ODPT covers both JR East and Keikyu while building; if one is missing, find a fallback for that line.
+- Source: the operators' own status pages (JR East `traininfo.jreast.co.jp` Kanto overview and Yokosuka Line page; Keikyu `unkou.keikyu.co.jp`), read by a small Cloudflare Worker in `worker/`. No API key is needed (ODPT returns 403 without one and its Keikyu coverage was unclear). The worker parses the pages, caches the result for 3 minutes and adds CORS headers for the site and localhost. The card polls every 5 minutes and links each line to the official page.
+- Keikyu's page gives one network-wide headline, not per-line status.
 
 ## Trash schedule
 - Zushi city collection calendar: what goes out today and tomorrow, with a reminder the evening before
@@ -91,3 +92,11 @@ These are the decisions agreed with the owner. If something here changes, update
 1. **Clock style.** To be decided during UI work.
 ## Decided
 - Hosting: the repo is public; the site is served by GitHub Pages.
+
+## Layout and look
+- Masonry layout: each card keeps its natural height and drops into the shortest column (1 column on phones, 2 on tablets/laptops, 3 on wide screens). Card sizes: normal, wide (2 columns), full (whole row).
+- Dragging reorders live (other cards move aside); the order is saved per device. `LAYOUT_VERSION` in settings resets saved layouts once when the default arrangement changes.
+- Weather is one full-width panel (outlook, forecast, radar, accuracy as inner sections) that moves as a unit.
+- World clocks: a full-width strip, one row of 8 on wide screens, 4 on tablets, 2 compact columns on phones.
+- Trash: colour-coded tags with an icon per category; today/tomorrow use larger icon tiles.
+- Liquid glass: clear glass with rim light, top gloss and edge refraction (Chromium), over slowly drifting colour lights tinted by the weather and time of day, so the glass has something to bend.

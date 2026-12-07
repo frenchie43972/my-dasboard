@@ -19,32 +19,189 @@ body {
   -webkit-tap-highlight-color: transparent;
 }
 
-/* Frosted glass card */
+/* ---------- Liquid glass ----------
+   Layers: tinted translucent body + backdrop blur (refraction in Chromium via #liquid-glass)
+   + a 1px rim lit from the shared light angle + a faint sheen that follows the light.
+   The weather background sets --glass-tint; LiquidGlass.tsx sets the --light-* variables. */
+:root {
+  --glass-tint: 120 160 220;
+  --light-angle: 135deg;
+  --light-x: 0.3;
+  --light-y: 0.1;
+}
+
+.glass,
+.glass-pill {
+  position: relative;
+  isolation: isolate;
+  /* Mostly clear: the sky behind should read through, softened. */
+  background:
+    linear-gradient(160deg, rgb(255 255 255 / 0.42) 0%, rgb(255 255 255 / 0.16) 45%, rgb(255 255 255 / 0.26) 100%),
+    rgb(var(--glass-tint) / 0.1);
+  -webkit-backdrop-filter: blur(22px) saturate(190%) brightness(1.04);
+  backdrop-filter: blur(22px) saturate(190%) brightness(1.04);
+  box-shadow:
+    /* bright top rim and darker lower edge: the glass has thickness */
+    inset 0 1.5px 0.5px rgb(255 255 255 / 0.95),
+    inset 0 -1px 0.5px rgb(255 255 255 / 0.35),
+    /* light caught inside the bottom of the slab */
+    inset 0 -18px 28px -18px rgb(255 255 255 / 0.55),
+    inset 0 0 0 1px rgb(255 255 255 / 0.22),
+    0 1px 1px rgb(15 23 42 / 0.06),
+    0 24px 60px -22px rgb(15 23 42 / 0.55);
+}
+.dark .glass,
+.dark .glass-pill {
+  background:
+    linear-gradient(160deg, rgb(255 255 255 / 0.16) 0%, rgb(255 255 255 / 0.03) 45%, rgb(255 255 255 / 0.08) 100%),
+    rgb(var(--glass-tint) / 0.12),
+    rgb(8 12 26 / 0.3);
+  box-shadow:
+    inset 0 1.5px 0.5px rgb(255 255 255 / 0.4),
+    inset 0 -1px 0.5px rgb(255 255 255 / 0.1),
+    inset 0 -18px 28px -18px rgb(255 255 255 / 0.14),
+    inset 0 0 0 1px rgb(255 255 255 / 0.08),
+    0 24px 60px -20px rgb(0 0 0 / 0.7);
+}
 .glass {
-  @apply rounded-3xl border border-white/40 bg-white/55 shadow-xl shadow-slate-900/10 backdrop-blur-xl;
-  @apply dark:border-white/10 dark:bg-slate-900/45 dark:shadow-black/30;
+  border-radius: 1.75rem;
+}
+.glass-pill {
+  border-radius: 9999px;
+}
+
+/* Rim light: a gradient border, brightest on the side facing the light. */
+.glass::before,
+.glass-pill::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  padding: 1.5px;
+  background: linear-gradient(
+    var(--light-angle),
+    rgb(255 255 255 / 1),
+    rgb(255 255 255 / 0.25) 22%,
+    rgb(255 255 255 / 0) 48%,
+    rgb(255 255 255 / 0.2) 74%,
+    rgb(255 255 255 / 0.8)
+  );
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  pointer-events: none;
+}
+.dark .glass::before,
+.dark .glass-pill::before {
+  opacity: 0.65;
+}
+
+/* Gloss on the upper surface + a soft glow where the light is. */
+.glass::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background:
+    radial-gradient(circle at calc(var(--light-x) * 100vw) calc(var(--light-y) * 100vh), rgb(255 255 255 / 0.22), transparent 34%),
+    linear-gradient(180deg, rgb(255 255 255 / 0.2) 0, rgb(255 255 255 / 0) 90px);
+  background-attachment: fixed, scroll;
+  pointer-events: none;
+}
+.dark .glass::after {
+  opacity: 0.55;
+}
+
+/* Water ripples on a card (drawn by WaterSurface.tsx): a clipped layer over the content. */
+.water-clip {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.water-glint {
+  position: absolute;
+  left: -7px;
+  top: -7px;
+  opacity: 0;
+  transition: opacity 0.4s ease;
 }
 
 .glass-inset {
-  @apply rounded-2xl bg-white/50 dark:bg-white/5;
+  border-radius: 1.1rem;
+  background: rgb(255 255 255 / 0.38);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.55),
+    inset 0 0 0 1px rgb(255 255 255 / 0.25);
+}
+.dark .glass-inset {
+  background: rgb(255 255 255 / 0.06);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.14),
+    inset 0 0 0 1px rgb(255 255 255 / 0.05);
 }
 
 .chip {
   @apply inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium;
 }
 
+/* Segmented control track (the moving pill is drawn by <Segmented>). */
 .seg {
-  @apply inline-flex rounded-full bg-white/40 p-0.5 text-xs font-semibold dark:bg-white/10;
+  @apply relative inline-flex rounded-full p-0.5 text-xs font-semibold;
+  background: rgb(255 255 255 / 0.3);
+  box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.12), inset 0 0 0 1px rgb(255 255 255 / 0.25);
+}
+.dark .seg {
+  background: rgb(255 255 255 / 0.07);
+  box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.35), inset 0 0 0 1px rgb(255 255 255 / 0.06);
 }
 .seg > button {
-  @apply rounded-full px-2.5 py-1 text-slate-600 transition-colors dark:text-slate-300;
+  @apply relative z-10 rounded-full px-2.5 py-1 text-slate-600 transition-colors dark:text-slate-300;
 }
 .seg > button[aria-pressed='true'] {
-  @apply bg-white text-slate-900 shadow dark:bg-white/90;
+  @apply text-slate-900 dark:text-white;
+}
+.seg-thumb {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 9999px;
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.95), rgb(255 255 255 / 0.75));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 1),
+    0 2px 8px rgb(15 23 42 / 0.25);
+}
+.dark .seg-thumb {
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.32), rgb(255 255 255 / 0.14));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.45),
+    inset 0 0 0 1px rgb(255 255 255 / 0.12),
+    0 4px 12px rgb(0 0 0 / 0.35);
 }
 
 .icon-btn {
-  @apply inline-flex h-9 w-9 items-center justify-center rounded-full bg-white/40 text-slate-700 transition hover:bg-white/70 dark:bg-white/10 dark:text-slate-200 dark:hover:bg-white/20;
+  @apply inline-flex h-9 w-9 items-center justify-center text-slate-700 transition-transform hover:scale-105 active:scale-95 dark:text-slate-100;
+}
+
+/* Accessibility: solid surfaces when the system asks for less transparency. */
+@media (prefers-reduced-transparency: reduce) {
+  .glass,
+  .glass-pill {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    background: rgb(255 255 255 / 0.94) !important;
+  }
+  .dark .glass,
+  .dark .glass-pill {
+    background: rgb(15 23 42 / 0.94) !important;
+  }
+  .glass::after {
+    display: none;
+  }
 }
 
 .scroll-x {
@@ -73,5 +230,47 @@ body {
   *::after {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
+  }
+}
+
+/* ---------- Liquid lens (follows the pointer; see LiquidLens.tsx) ---------- */
+.liquid-lens {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 60;
+  pointer-events: none;
+  border-radius: 9999px;
+  will-change: transform, opacity;
+  /* Fallback (Safari/Firefox): a clear drop with a faint frost. */
+  -webkit-backdrop-filter: blur(1.5px) saturate(160%) brightness(1.06);
+  backdrop-filter: blur(1.5px) saturate(160%) brightness(1.06);
+  background: radial-gradient(circle at 50% 55%, rgb(255 255 255 / 0) 55%, rgb(255 255 255 / 0.1) 100%);
+  box-shadow:
+    inset 0 2px 1px rgb(255 255 255 / 0.9),
+    inset 0 -2px 2px rgb(255 255 255 / 0.35),
+    inset 0 0 0 1px rgb(255 255 255 / 0.35),
+    inset 0 -14px 22px -10px rgb(255 255 255 / 0.35),
+    inset 0 10px 18px -12px rgb(0 0 0 / 0.25),
+    0 10px 30px -8px rgb(0 0 0 / 0.35),
+    0 2px 6px rgb(0 0 0 / 0.12);
+}
+.liquid-lens-refract {
+  -webkit-backdrop-filter: url(#liquid-lens) saturate(140%) contrast(1.05);
+  backdrop-filter: url(#liquid-lens) saturate(140%) contrast(1.05);
+  background: none;
+}
+/* Specular highlight on the upper-left of the dome. */
+.liquid-lens-shine {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background:
+    radial-gradient(ellipse 30% 16% at 34% 20%, rgb(255 255 255 / 0.6), rgb(255 255 255 / 0) 70%),
+    radial-gradient(ellipse 26% 10% at 62% 88%, rgb(255 255 255 / 0.22), rgb(255 255 255 / 0) 70%);
+}
+@media (prefers-reduced-transparency: reduce) {
+  .liquid-lens {
+    display: none;
   }
 }

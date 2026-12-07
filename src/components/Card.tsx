@@ -1,6 +1,7 @@
 import { motion } from 'framer-motion'
 import { GripVertical, RotateCw } from 'lucide-react'
-import type { ReactNode } from 'react'
+import { createContext, useContext, useRef, type ReactNode } from 'react'
+import { WaterSurface } from './WaterSurface'
 import { useTranslation } from 'react-i18next'
 import type { DraggableAttributes, DraggableSyntheticListeners } from '@dnd-kit/core'
 
@@ -19,16 +20,26 @@ interface Props {
   className?: string
 }
 
+/** True inside a panel that groups several cards: they draw as inner sections, without drag handles. */
+export const NestedCard = createContext(false)
+
 export function Card({ title, icon, actions, handle, children, className = '' }: Props) {
   const { t } = useTranslation()
+  const nested = useContext(NestedCard)
+  if (nested) handle = undefined
+  const ref = useRef<HTMLElement>(null)
+  const contentRef = useRef<HTMLDivElement>(null)
   return (
     <motion.section
-      layout="position"
-      initial={{ opacity: 0, y: 16 }}
+      ref={ref}
+      initial={{ opacity: 0, y: nested ? 0 : 16 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.4, ease: 'easeOut' }}
-      className={`glass flex h-full flex-col p-4 sm:p-5 ${className}`}
+      whileHover={nested ? undefined : { y: -2, scale: 1.004 }}
+      transition={{ type: 'spring', stiffness: 260, damping: 26 }}
+      className={`${nested ? 'glass-inset p-3 sm:p-4' : 'glass p-4 sm:p-5'} flex h-full flex-col ${className}`}
     >
+      {!nested && <WaterSurface host={ref} content={contentRef} />}
+      <div ref={contentRef} className="flex min-h-0 flex-1 flex-col">
       <header className="mb-3 flex flex-wrap items-center gap-2">
         {icon && <span className="text-sky-600 dark:text-sky-300">{icon}</span>}
         <h2 className="flex-1 truncate text-sm font-semibold tracking-wide text-slate-700 uppercase dark:text-slate-300">
@@ -49,6 +60,7 @@ export function Card({ title, icon, actions, handle, children, className = '' }:
         )}
       </header>
       <div className="min-h-0 flex-1">{children}</div>
+      </div>
     </motion.section>
   )
 }

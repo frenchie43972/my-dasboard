@@ -9,7 +9,7 @@ A personal dashboard for a household in Zushi, Kanagawa, Japan, checked several 
 - Installable PWA (home-screen icon on phones)
 - Static site with no server of its own, hosted on GitHub Pages from a public repo
 - A scheduled GitHub Actions job (hourly) collects weather data for the accuracy scoreboard and commits JSON to the repo
-- A Cloudflare Worker proxies train status (ODPT) so the API key stays secret
+- A Cloudflare Worker (`worker/`) reads the official JR East and Keikyu status pages and returns JSON (no key needed)
 
 ## Hard rules
 - **No secrets in client code, ever.** The repo and the site are both public. Only keyless APIs and public-by-design IDs (such as the Google OAuth client ID) may appear in the code. Anything that needs a real key runs in the GitHub Actions job, with the key stored as a repository secret.
@@ -32,7 +32,10 @@ A personal dashboard for a household in Zushi, Kanagawa, Japan, checked several 
 - `src/locales/en.ts`, `ja.ts`: all UI text; `ja.ts` is typed against `en.ts`, so a missing key fails the build
 - `scripts/collect.ts`: the hourly collector; `scripts/score.ts`: scoring (pure, tested)
 - The **`data` branch** (not `main`) holds what the collector writes; the site reads `scores.json` from raw.githubusercontent.com
-- New cards: add the component, register it in `CARDS` in `src/App.tsx` and its id in `DEFAULT_CARDS` in `src/lib/settings.tsx`
+- `src/config.ts`: public build-time settings (`VITE_GOOGLE_CLIENT_ID`, `VITE_TRAIN_WORKER_URL`), set as GitHub repository variables for the deploy and in `.env.local` for dev. Empty means the card shows a "not set up" state
+- `scripts/trash-check.ts` (monthly workflow `trash-check.yml`): looks for the next trash calendar PDF and opens an issue when it appears
+- New cards: add the component, register it in `CARDS` in `src/App.tsx` with a size (`normal`, `wide`, `full`) and its id in `DEFAULT_CARDS` in `src/lib/settings.tsx`. Layout is masonry (`src/components/masonry.ts`, pure); cards are positioned with left/top, not transforms, because dnd-kit measures droppables ignoring transforms
+- Weather cards render inside `WeatherPanel`; a `Card` inside `NestedCard` context draws as an inner section without a drag handle
 
 ## Commands
 - `npm run dev`: dev server at http://localhost:5173/my-dasboard/ (the base path matches GitHub Pages)

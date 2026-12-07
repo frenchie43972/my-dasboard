@@ -1,0 +1,7 @@
+name = "dash-trains"
+main = "src/index.ts"
+compatibility_date = "2026-11-01"
+
+[vars]
+# Pages allowed to read this worker (comma-separated origins).
+ALLOWED_ORIGINS = "https://frenchie43972.github.io,http://localhost:5173"

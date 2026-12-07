@@ -1,0 +1,63 @@
+name: Check for new trash calendar
+
+# Monthly: look for Zushi's next north/east collection calendar. When it appears,
+# the dashboard shows a notice and a GitHub issue reminds you to ask Claude to update it.
+on:
+  schedule:
+    - cron: '0 0 1 * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: collect
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+
+      - name: Check out the data branch
+        env:
+          REPO_URL: https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git
+        run: |
+          if git ls-remote --exit-code --heads origin data >/dev/null 2>&1; then
+            git clone --depth 1 --branch data "$REPO_URL" data-branch
+          else
+            mkdir data-branch && cd data-branch && git init -b data && git remote add origin "$REPO_URL"
+          fi
+
+      - name: Check the city site
+        id: check
+        run: npx tsx scripts/trash-check.ts data-branch | tee out.txt && grep -o 'FOUND=.*' out.txt >> "$GITHUB_OUTPUT" || true
+
+      - name: Save
+        working-directory: data-branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet || (git commit -m "trash calendar check" && git push origin data)
+
+      - name: Open a reminder issue
+        if: steps.check.outputs.FOUND != ''
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          URL: ${{ steps.check.outputs.FOUND }}
+        run: |
+          if [ -z "$(gh issue list --state open --search 'New trash calendar in:title' --json number -q '.[].number')" ]; then
+            gh issue create --title "New trash calendar available" \
+              --body "Zushi has published the next north/east collection calendar: $URL
+
+          Ask Claude to read it and update src/widgets/trash/schedule.ts."
+          fi

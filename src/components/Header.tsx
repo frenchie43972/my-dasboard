@@ -7,6 +7,7 @@ import { useSettings } from '../lib/settings'
 import { useNow } from '../lib/useNow'
 import { useWeather } from '../widgets/weather/WeatherContext'
 import { PlaceSearch } from './PlaceSearch'
+import { Segmented } from './Segmented'
 import { SettingsPanel } from './SettingsPanel'
 
 export function Header() {
@@ -27,33 +28,40 @@ export function Header() {
       </div>
       <div className="flex flex-wrap items-center gap-2">
         <PlaceSearch />
-        <div className="seg" role="group" aria-label="units">
-          {(['us', 'metric'] as const).map((u) => (
-            <button key={u} aria-pressed={settings.units === u} onClick={() => update({ units: u })}>
-              {t(`app.units.${u}`)}
-            </button>
-          ))}
+        <div className="glass-pill p-1">
+          <Segmented
+            label="units"
+            value={settings.units}
+            onChange={(units) => update({ units })}
+            options={[
+              { value: 'us', label: t('app.units.us') },
+              { value: 'metric', label: t('app.units.metric') },
+            ]}
+          />
         </div>
-        <div className="seg" role="group" aria-label="language">
-          <button aria-pressed={settings.lang === 'en'} onClick={() => update({ lang: 'en' })}>
-            EN
-          </button>
-          <button aria-pressed={settings.lang === 'ja'} onClick={() => update({ lang: 'ja' })}>
-            日本語
-          </button>
+        <div className="glass-pill p-1">
+          <Segmented
+            label="language"
+            value={settings.lang}
+            onChange={(lang) => update({ lang })}
+            options={[
+              { value: 'en', label: 'EN' },
+              { value: 'ja', label: '日本語' },
+            ]}
+          />
         </div>
         <button
-          className="icon-btn"
+          className="glass-pill icon-btn"
           onClick={() => update({ theme: settings.theme === 'dark' ? 'light' : 'dark' })}
           aria-label={t(`app.theme.${settings.theme === 'dark' ? 'light' : 'dark'}`)}
           title={t(`app.theme.${settings.theme === 'dark' ? 'light' : 'dark'}`)}
         >
           {settings.theme === 'dark' ? <Sun size={17} /> : <Moon size={17} />}
         </button>
-        <button className="icon-btn" onClick={refresh} aria-label={t('app.refresh')} title={t('app.refresh')}>
+        <button className="glass-pill icon-btn" onClick={refresh} aria-label={t('app.refresh')} title={t('app.refresh')}>
           <RotateCw size={17} className={loading ? 'animate-spin' : ''} />
         </button>
-        <button className="icon-btn" onClick={() => setShowSettings(true)} aria-label={t('app.settings')} title={t('app.settings')}>
+        <button className="glass-pill icon-btn" onClick={() => setShowSettings(true)} aria-label={t('app.settings')} title={t('app.settings')}>
           <Cog size={17} />
         </button>
       </div>

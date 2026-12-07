@@ -68,6 +68,21 @@ export function SettingsPanel({ open, onClose }: { open: boolean; onClose: () =>
                 </select>
               </label>
             </section>
+            <section>
+              <label className="flex items-center justify-between gap-3 text-sm">
+                <span className="font-semibold">{t('settings.lens')}</span>
+                <select
+                  value={settings.lens}
+                  onChange={(e) => update({ lens: e.target.value as typeof settings.lens })}
+                  className="rounded-lg bg-white/70 px-2 py-1 dark:bg-white/10"
+                >
+                  <option value="hover">{t('settings.lensHover')}</option>
+                  <option value="press">{t('settings.lensPress')}</option>
+                  <option value="off">{t('settings.lensOff')}</option>
+                </select>
+              </label>
+              <p className="mt-1 text-xs opacity-70">{t('settings.lensHelp')}</p>
+            </section>
             <div className="flex justify-between">
               <button onClick={() => update({ cardOrder: DEFAULT_CARDS })} className="chip bg-white/50 dark:bg-white/10">
                 {t('settings.resetLayout')}

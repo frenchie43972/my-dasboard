@@ -1,31 +1,27 @@
-import { lazy, Suspense } from 'react'
 import { Background } from './components/Background'
+import { useGlassLight } from './components/LiquidGlass'
 import { Dashboard, type CardDef } from './components/Dashboard'
 import { Header } from './components/Header'
-import { Card, Skeleton, type DragHandleProps } from './components/Card'
-import { AccuracyCard } from './widgets/weather/AccuracyCard'
-import { ForecastCard } from './widgets/weather/ForecastCard'
-import { OutlookCard } from './widgets/weather/OutlookCard'
+import { LiquidLens } from './components/LiquidLens'
+import { CalendarCard } from './widgets/calendar/CalendarCard'
+import { ClocksCard } from './widgets/clocks/ClocksCard'
+import { TrainCard } from './widgets/trains/TrainCard'
+import { TrashCard } from './widgets/trash/TrashCard'
+import { YenCard } from './widgets/yen/YenCard'
 import { WarningsBanner } from './widgets/weather/WarningsBanner'
-
-// The map library is large: load it after the rest of the page.
-const LazyRadar = lazy(() => import('./widgets/weather/RadarCard').then((m) => ({ default: m.RadarCard })))
-function RadarCard({ handle }: { handle: DragHandleProps }) {
-  return (
-    <Suspense fallback={<Card title="" handle={handle}><Skeleton className="h-80" /></Card>}>
-      <LazyRadar handle={handle} />
-    </Suspense>
-  )
-}
+import { WeatherPanel } from './widgets/weather/WeatherPanel'
 
 const CARDS: CardDef[] = [
-  { id: 'weather-outlook', span: '', Component: OutlookCard },
-  { id: 'weather-forecast', span: 'md:col-span-2', Component: ForecastCard },
-  { id: 'weather-radar', span: '', Component: RadarCard },
-  { id: 'weather-accuracy', span: '', Component: AccuracyCard },
+  { id: 'weather', size: 'full', Component: WeatherPanel },
+  { id: 'clocks', size: 'full', Component: ClocksCard },
+  { id: 'calendar', size: 'wide', Component: CalendarCard },
+  { id: 'trash', size: 'normal', Component: TrashCard },
+  { id: 'trains', size: 'normal', Component: TrainCard },
+  { id: 'yen', size: 'normal', Component: YenCard },
 ]
 
 export default function App() {
+  useGlassLight()
   return (
     <>
       <Background />
@@ -34,6 +30,7 @@ export default function App() {
         <WarningsBanner />
         <Dashboard cards={CARDS} />
       </main>
+      <LiquidLens />
     </>
   )
 }

@@ -152,7 +152,7 @@ export function RadarCard({ handle }: { handle: DragHandleProps }) {
           )}
         </div>
         <div className="flex items-center gap-3 text-xs">
-          <button className="icon-btn h-8 w-8" onClick={() => setPlaying((p) => !p)} aria-label={playing ? t('radar.pause') : t('radar.play')}>
+          <button className="glass-pill icon-btn h-8 w-8" onClick={() => setPlaying((p) => !p)} aria-label={playing ? t('radar.pause') : t('radar.play')}>
             {playing ? <Pause size={15} /> : <Play size={15} />}
           </button>
           <input

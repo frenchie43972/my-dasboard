@@ -39,7 +39,7 @@ export function AccuracyCard({ handle }: { handle: DragHandleProps }) {
         {s && s.daysCollected >= MIN_SCORE_DAYS && s.daysCollected < TARGET_DAYS && (
           <p className="text-xs opacity-75">{t('accuracy.learning', { day: s.daysCollected })}</p>
         )}
-        {rows.length > 0 && (
+        {rows.length > 0 && (s?.hoursScored ?? 0) > 0 && (
           <table className="w-full text-xs">
             <thead className="opacity-70">
               <tr className="text-left">

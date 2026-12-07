@@ -1,6 +1,6 @@
 # My Dashboard
 
-A personal dashboard (weather first; calendar, yen rate, clocks, trains and trash schedule to follow), hosted on GitHub Pages.
+A personal dashboard (weather, Google Calendar, trash schedule, train status, world clocks and the yen rate), hosted on GitHub Pages.
 
 See [docs/SPEC.md](docs/SPEC.md) for what each part does and why.
 
@@ -18,4 +18,13 @@ npm run build
 - `.github/workflows/deploy.yml` builds and publishes the site on every push to `main`.
 - `.github/workflows/collect.yml` runs hourly and writes weather observations, forecasts and accuracy scores to the `data` branch. The site reads `scores.json` from there.
 
+- `.github/workflows/trash-check.yml` runs monthly and opens an issue when Zushi publishes the next trash calendar.
+
 One-time setup on GitHub: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
+
+## Optional cards that need a one-time setup
+
+Both values are public (not secrets). Add them under **Settings → Secrets and variables → Actions → Variables**, and in `.env.local` for local dev.
+
+- **Google Calendar** (`GOOGLE_CLIENT_ID`): a Google Cloud project with the Calendar API enabled, an OAuth consent screen in Testing with your account as a test user, and a Web OAuth client whose JavaScript origins are `https://frenchie43972.github.io` and `http://localhost:5173`. Sign-in is read-only and the token stays in the browser.
+- **Train status** (`TRAIN_WORKER_URL`): deploy the worker with `cd worker && npm install && npx wrangler deploy`, then use the `https://dash-trains.<you>.workers.dev` address it prints.

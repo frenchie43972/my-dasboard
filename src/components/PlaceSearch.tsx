@@ -84,7 +84,7 @@ export function PlaceSearch() {
     <div className="relative">
       <button
         onClick={() => setOpen((o) => !o)}
-        className="inline-flex max-w-[60vw] items-center gap-1.5 rounded-full bg-white/40 px-3 py-1.5 text-sm font-medium text-slate-800 hover:bg-white/60 sm:max-w-xs dark:bg-white/10 dark:text-slate-100 dark:hover:bg-white/20"
+        className="glass-pill inline-flex max-w-[60vw] items-center gap-1.5 px-3.5 py-2 text-sm font-medium text-slate-800 transition-transform hover:scale-[1.02] active:scale-[0.98] sm:max-w-xs dark:text-slate-100"
       >
         {p.isHome ? <Home size={15} /> : <MapPin size={15} />}
         <span className="truncate">{label}</span>

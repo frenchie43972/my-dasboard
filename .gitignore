@@ -25,3 +25,6 @@ dist-ssr
 
 # Local run of the data collector
 data-branch/
+
+worker/node_modules
+worker/.wrangler

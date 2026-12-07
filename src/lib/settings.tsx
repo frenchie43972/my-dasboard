@@ -18,23 +18,42 @@ export interface Settings {
   lang: Lang
   theme: Theme
   cardOrder: string[]
+  /** Bumped when the default arrangement changes enough that old saved layouts should reset. */
+  layoutVersion: number
   place: Place
   recentPlaces: Place[]
   gust: GustThresholds
   dryWindowMin: number
+  /** Liquid glass drop: follows the pointer, only while pressing, or off. */
+  lens: 'hover' | 'press' | 'off'
 }
 
-export const DEFAULT_CARDS = ['weather-outlook', 'weather-forecast', 'weather-radar', 'weather-accuracy']
+export const LAYOUT_VERSION = 3
+
+export const DEFAULT_CARDS = ['weather', 'clocks', 'calendar', 'trash', 'trains', 'yen']
+
+/** A saved order with removed cards dropped and new cards placed after their default neighbour. */
+export function mergeCardOrder(saved: string[]): string[] {
+  const order = saved.filter((c) => DEFAULT_CARDS.includes(c))
+  DEFAULT_CARDS.forEach((c, i) => {
+    if (order.includes(c)) return
+    const prev = DEFAULT_CARDS.slice(0, i).reverse().find((p) => order.includes(p))
+    order.splice(prev ? order.indexOf(prev) + 1 : 0, 0, c)
+  })
+  return order
+}
 
 const DEFAULTS: Settings = {
   units: 'us',
   lang: 'en',
   theme: 'dark',
   cardOrder: DEFAULT_CARDS,
+  layoutVersion: LAYOUT_VERSION,
   place: HOME,
   recentPlaces: [],
   gust: { breezy: 20, strong: 40, dangerous: 60 },
   dryWindowMin: 30,
+  lens: 'off',
 }
 
 const KEY = 'dash.settings.v1'
@@ -46,8 +65,12 @@ function load(): Settings {
     const saved = JSON.parse(raw) as Partial<Settings>
     const merged = { ...DEFAULTS, ...saved, gust: { ...DEFAULTS.gust, ...saved.gust } }
     // Keep new cards visible when the app adds them; drop removed ones.
-    const known = merged.cardOrder.filter((c) => DEFAULT_CARDS.includes(c))
-    merged.cardOrder = [...known, ...DEFAULT_CARDS.filter((c) => !known.includes(c))]
+    // Layouts saved before the current arrangement (e.g. separate weather cards) start fresh once.
+    if (saved.layoutVersion !== LAYOUT_VERSION) {
+      merged.cardOrder = DEFAULT_CARDS
+      merged.layoutVersion = LAYOUT_VERSION
+    }
+    merged.cardOrder = mergeCardOrder(merged.cardOrder)
     return merged
   } catch {
     return DEFAULTS

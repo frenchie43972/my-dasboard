@@ -1,6 +1,7 @@
 import { CalendarDays, Sunrise, Sunset } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Segmented } from '../../components/Segmented'
 import { Card, Skeleton, Unavailable, type DragHandleProps } from '../../components/Card'
 import { fmtTime } from '../../lib/format'
 import { useRefresh } from '../../lib/refresh'
@@ -28,13 +29,7 @@ export function ForecastCard({ handle }: { handle: DragHandleProps }) {
   const tz = f?.timezone ?? settings.place.timezone
 
   const tabs = (
-    <div className="seg" role="tablist">
-      {VIEWS.map((v) => (
-        <button key={v} role="tab" aria-pressed={view === v} aria-selected={view === v} onClick={() => pick(v)}>
-          {t(`views.${v}`)}
-        </button>
-      ))}
-    </div>
+    <Segmented label={t('cards.weather-forecast')} role="tablist" value={view} onChange={pick} options={VIEWS.map((v) => ({ value: v, label: t(`views.${v}`) }))} />
   )
 
   let body
