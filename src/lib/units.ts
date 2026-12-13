@@ -1,8 +1,10 @@
 // All data is stored in metric (°C, km/h, mm). Convert only when displaying.
+// Metric wind is shown in m/s, as the Japan Meteorological Agency and Japanese forecasts do.
 export type Units = 'us' | 'metric'
 
 export const cToF = (c: number) => (c * 9) / 5 + 32
 export const kmhToMph = (k: number) => k * 0.621371
+export const kmhToMs = (k: number) => k / 3.6
 export const mmToIn = (mm: number) => mm / 25.4
 
 export function temp(c: number | null | undefined, units: Units, withUnit = true): string {
@@ -13,9 +15,11 @@ export function temp(c: number | null | undefined, units: Units, withUnit = true
 
 export function speed(kmh: number | null | undefined, units: Units, withUnit = true): string {
   if (kmh == null || Number.isNaN(kmh)) return '–'
-  const v = units === 'us' ? kmhToMph(kmh) : kmh
-  return `${Math.round(v)}${withUnit ? (units === 'us' ? ' mph' : ' km/h') : ''}`
+  const v = units === 'us' ? kmhToMph(kmh) : kmhToMs(kmh)
+  return `${Math.round(v)}${withUnit ? ` ${speedUnit(units)}` : ''}`
 }
+
+export const speedUnit = (units: Units) => (units === 'us' ? 'mph' : 'm/s')
 
 export function precip(mm: number | null | undefined, units: Units, withUnit = true): string {
   if (mm == null || Number.isNaN(mm)) return '–'

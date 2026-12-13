@@ -1,9 +1,26 @@
-// Cloudflare Worker: reads the official JR East and Keikyu status pages and returns small JSON.
-// No API key needed. Responses are cached for 3 minutes so the operators' sites see little traffic.
+// Cloudflare Worker for the dashboard.
+// - GET /           train status: reads the official JR East and Keikyu pages (no key), cached 3 minutes.
+// - /list...        the household's shared shopping list, stored in D1, behind a passcode.
+import {
+  addItem,
+  clearDone,
+  cleanText,
+  deleteItem,
+  listItems,
+  lockedOut,
+  purgeOld,
+  recordFail,
+  sameSecret,
+  updateItem,
+  validId,
+} from './list'
 import { classify, parseJrDetail, parseJrOverview, parseKeikyu, type Line } from './parse'
 
 interface Env {
   ALLOWED_ORIGINS: string
+  /** Set with `wrangler secret put LIST_PASSCODE`; never in the repo. */
+  LIST_PASSCODE?: string
+  DB: D1Database
 }
 
 const UA = 'personal-dashboard (train status for one household)'
@@ -47,9 +64,50 @@ function cors(req: Request, env: Env): Record<string, string> {
   return allowed.includes(origin) ? { 'Access-Control-Allow-Origin': origin, Vary: 'Origin' } : { Vary: 'Origin' }
 }
 
+const json = (body: unknown, status: number, headers: Record<string, string>) =>
+  new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', ...headers } })
+
+async function list(req: Request, env: Env, path: string[], h: Record<string, string>): Promise<Response> {
+  if (!env.LIST_PASSCODE) return json({ error: 'not-configured' }, 503, h)
+  const ip = req.headers.get('CF-Connecting-IP') ?? 'unknown'
+  const now = Date.now()
+  if (await lockedOut(env.DB, ip, now)) return json({ error: 'locked' }, 429, h)
+  const given = (req.headers.get('Authorization') ?? '').replace(/^Bearer\s+/i, '')
+  if (!sameSecret(given, env.LIST_PASSCODE)) {
+    await recordFail(env.DB, ip, now)
+    return json({ error: 'passcode' }, 401, h)
+  }
+
+  const body = req.method === 'GET' || req.method === 'DELETE' ? {} : ((await req.json().catch(() => ({}))) as Record<string, unknown>)
+  const [, id] = path // ['list', id?]
+  if (req.method === 'GET' && !id) return json({ items: await listItems(env.DB) }, 200, h)
+
+  if (req.method === 'POST' && id === 'clear-done') await clearDone(env.DB, now)
+  else if (req.method === 'POST' && !id) {
+    const text = cleanText(body.text)
+    if (!validId(body.id) || !text) return json({ error: 'bad-item' }, 400, h)
+    if ((await addItem(env.DB, body.id, text, now)) === 'full') return json({ error: 'full' }, 409, h)
+  } else if (req.method === 'PATCH' && validId(id)) {
+    const text = body.text === undefined ? undefined : cleanText(body.text)
+    if (text === null || (body.done !== undefined && typeof body.done !== 'boolean')) return json({ error: 'bad-item' }, 400, h)
+    await updateItem(env.DB, id, { text, done: body.done as boolean | undefined }, now)
+  } else if (req.method === 'DELETE' && validId(id)) await deleteItem(env.DB, id, now)
+  else return json({ error: 'not-found' }, 404, h)
+
+  // Tidy up items deleted more than 14 days ago; a failure here doesn't matter.
+  await purgeOld(env.DB, now).catch(() => {})
+  return json({ items: await listItems(env.DB) }, 200, h)
+}
+
 export default {
   async fetch(req: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
-    if (req.method === 'OPTIONS') return new Response(null, { headers: { ...cors(req, env), 'Access-Control-Allow-Methods': 'GET' } })
+    const h = cors(req, env)
+    if (req.method === 'OPTIONS')
+      return new Response(null, {
+        headers: { ...h, 'Access-Control-Allow-Methods': 'GET, POST, PATCH, DELETE', 'Access-Control-Allow-Headers': 'Authorization, Content-Type', 'Access-Control-Max-Age': '86400' },
+      })
+    const path = new URL(req.url).pathname.split('/').filter(Boolean)
+    if (path[0] === 'list') return list(req, env, path, h)
     if (req.method !== 'GET') return new Response('Method not allowed', { status: 405 })
 
     const cache = caches.default

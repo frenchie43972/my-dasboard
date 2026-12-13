@@ -25,7 +25,7 @@ These are the decisions agreed with the owner. If something here changes, update
 - **10-day:** ranges and probabilities from the ensembles, clearly labeled as less certain
 
 ### Headline card: "Rain & wind outlook"
-- A plain-language summary, for example: "Dry until 4:40pm, then showers. Gusts up to 45 km/h this evening."
+- A plain-language summary, for example: "Dry until 4:40pm, then showers. Gusts up to 13 m/s this evening."
 - Finds the next dry window
 - Wind gusts get top billing: colored strength levels (calm / breezy / strong / dangerous) with adjustable thresholds, plus direction arrows
 - **Hot pavement caution** when the ground is likely too hot for paws or bare feet (based on air temperature, sun and UV)
@@ -60,6 +60,11 @@ These are the decisions agreed with the owner. If something here changes, update
 - JR Yokosuka Line and Keikyu lines: normal, delayed or suspended, with the reason when available
 - Source: the operators' own status pages (JR East `traininfo.jreast.co.jp` Kanto overview and Yokosuka Line page; Keikyu `unkou.keikyu.co.jp`), read by a small Cloudflare Worker in `worker/`. No API key is needed (ODPT returns 403 without one and its Keikyu coverage was unclear). The worker parses the pages, caches the result for 3 minutes and adds CORS headers for the site and localhost. The card polls every 5 minutes and links each line to the official page.
 - Keikyu's page gives one network-wide headline, not per-line status.
+
+## Shopping list
+- A cart button in the header (next to units and theme) opens a shared list for the two of us. Add, edit, tick off and delete items; "Clear ticked" removes everything bought. The button shows how many things are still to buy.
+- Stored in the worker's Cloudflare D1 database so every device sees the same list. Each device keeps a copy and queues changes, so it opens instantly and works with poor signal; changes sync when the panel opens, on refresh and when the connection returns (no live updates).
+- Protected by a household passcode (worker secret, never in the repo), entered once per device. Ten wrong tries from one address lock it out for 15 minutes. Deleted items are kept for 14 days, then removed. Limits: 300 items, 200 characters each.
 
 ## Trash schedule
 - Zushi city collection calendar: what goes out today and tomorrow, with a reminder the evening before

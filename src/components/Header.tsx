@@ -6,6 +6,7 @@ import { useRefresh } from '../lib/refresh'
 import { useSettings } from '../lib/settings'
 import { useNow } from '../lib/useNow'
 import { useWeather } from '../widgets/weather/WeatherContext'
+import { ShoppingButton } from '../widgets/shopping/ShoppingList'
 import { PlaceSearch } from './PlaceSearch'
 import { Segmented } from './Segmented'
 import { SettingsPanel } from './SettingsPanel'
@@ -50,6 +51,7 @@ export function Header() {
             ]}
           />
         </div>
+        <ShoppingButton />
         <button
           className="glass-pill icon-btn"
           onClick={() => update({ theme: settings.theme === 'dark' ? 'light' : 'dark' })}

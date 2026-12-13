@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { fmtHour, fmtTime, fmtWeekday, hourIn, sameDay } from '../../lib/format'
 import { useSettings } from '../../lib/settings'
 import { useNow } from '../../lib/useNow'
-import { precip, rate, speed, temp } from '../../lib/units'
+import { precip, rate, speed, speedUnit, temp } from '../../lib/units'
 import { gustLevel, hourIsWet, WET_MMH } from './outlook'
 import type { DayPoint, HourPoint, NowPoint } from './types'
 import { ConfidenceDot, GUST_COLORS, WeatherIcon, WindArrow } from './ui'
@@ -133,7 +133,7 @@ export function HourlyStrip({ hours, tz }: { hours: HourPoint[]; tz: string }) {
       </div>
       <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1 px-1 text-[11px] opacity-70">
         <span>{t('forecast.rain')} ({u === 'us' ? 'in' : 'mm'}) · {t('forecast.chance')}</span>
-        <span>{t('forecast.gust')} ({u === 'us' ? 'mph' : 'km/h'})</span>
+        <span>{t('forecast.gust')} ({speedUnit(u)})</span>
         <span className="flex items-center gap-1"><span className="inline-block h-2 w-3 rounded-sm bg-rose-500/30" />{t('confidence.low')}</span>
       </div>
     </div>

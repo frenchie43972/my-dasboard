@@ -5,3 +5,10 @@ compatibility_date = "2026-11-01"
 [vars]
 # Pages allowed to read this worker (comma-separated origins).
 ALLOWED_ORIGINS = "https://frenchie43972.github.io,http://localhost:5173"
+
+# Shared shopping list. The passcode is a secret: `npx wrangler secret put LIST_PASSCODE`.
+[[d1_databases]]
+binding = "DB"
+database_name = "dash-shopping"
+database_id = "8d17e68a-a82a-473d-8332-8ef88107554f"
+migrations_dir = "migrations"
