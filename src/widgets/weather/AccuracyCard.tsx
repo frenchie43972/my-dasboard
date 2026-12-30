@@ -3,12 +3,12 @@ import { useTranslation } from 'react-i18next'
 import { Card, type DragHandleProps } from '../../components/Card'
 import { useSettings } from '../../lib/settings'
 import { speed } from '../../lib/units'
-import { MIN_SCORE_DAYS } from './api'
+import { MIN_SCORE_HOURS } from './api'
 import { modelLabel } from './models'
 import { useWeather } from './WeatherContext'
 
-/** Days of data before the rankings are trusted enough to steer the forecast. */
-const TARGET_DAYS = 28
+/** Hours scored before the rankings are considered reliable (four full weeks). */
+const TARGET_HOURS = 28 * 24
 
 export function AccuracyCard({ handle }: { handle: DragHandleProps }) {
   const { t } = useTranslation()
@@ -28,16 +28,16 @@ export function AccuracyCard({ handle }: { handle: DragHandleProps }) {
     <Card title={t('cards.weather-accuracy')} icon={<Target size={18} />} handle={handle}>
       <div className="space-y-3 text-sm">
         {!s && <p className="glass-inset p-3 opacity-90">{t('accuracy.notStarted')}</p>}
-        {s && s.daysCollected < MIN_SCORE_DAYS && (
+        {s && s.hoursScored < MIN_SCORE_HOURS && (
           <div className="glass-inset space-y-2 p-3">
-            <p>{t('accuracy.learning', { day: Math.max(1, s.daysCollected) })}</p>
+            <p>{t('accuracy.learning', { hours: s.hoursScored, target: TARGET_HOURS })}</p>
             <div className="h-2 overflow-hidden rounded-full bg-slate-500/20">
-              <div className="h-full rounded-full bg-gradient-to-r from-sky-400 to-emerald-400" style={{ width: `${Math.min(100, (s.daysCollected / TARGET_DAYS) * 100)}%` }} />
+              <div className="h-full rounded-full bg-gradient-to-r from-sky-400 to-emerald-400" style={{ width: `${Math.min(100, (s.hoursScored / TARGET_HOURS) * 100)}%` }} />
             </div>
           </div>
         )}
-        {s && s.daysCollected >= MIN_SCORE_DAYS && s.daysCollected < TARGET_DAYS && (
-          <p className="text-xs opacity-75">{t('accuracy.learning', { day: s.daysCollected })}</p>
+        {s && s.hoursScored >= MIN_SCORE_HOURS && s.hoursScored < TARGET_HOURS && (
+          <p className="text-xs opacity-75">{t('accuracy.learning', { hours: s.hoursScored, target: TARGET_HOURS })}</p>
         )}
         {rows.length > 0 && (s?.hoursScored ?? 0) > 0 && (
           <table className="w-full text-xs">
@@ -52,7 +52,7 @@ export function AccuracyCard({ handle }: { handle: DragHandleProps }) {
             </thead>
             <tbody className="divide-y divide-slate-500/15">
               {rows.map((r, i) => (
-                <tr key={r.id} className={i === 0 && s!.daysCollected >= MIN_SCORE_DAYS ? 'font-semibold' : ''}>
+                <tr key={r.id} className={i === 0 && s!.hoursScored >= MIN_SCORE_HOURS ? 'font-semibold' : ''}>
                   <td className="py-1.5">{modelLabel(r.id)}</td>
                   <td className="py-1.5 text-right tabular-nums">{r.rainHitRate == null ? '–' : `${Math.round(r.rainHitRate * 100)}%`}</td>
                   <td className="py-1.5 text-right tabular-nums">{r.gustMae == null ? '–' : `±${speed(r.gustMae, u)}`}</td>

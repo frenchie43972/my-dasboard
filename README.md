@@ -16,7 +16,7 @@ npm run build
 ## How it is hosted
 
 - `.github/workflows/deploy.yml` builds and publishes the site on every push to `main`.
-- `.github/workflows/collect.yml` runs hourly and writes weather observations, forecasts and accuracy scores to the `data` branch. The site reads `scores.json` from there.
+- `.github/workflows/collect.yml` runs twice a day and writes weather observations, past forecasts and accuracy scores to the `data` branch. The site reads `scores.json` from there.
 
 - `.github/workflows/trash-check.yml` runs monthly and opens an issue when Zushi publishes the next trash calendar.
 

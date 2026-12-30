@@ -3,7 +3,7 @@ import { isJapan } from '../../lib/location'
 import { useSettings } from '../../lib/settings'
 import { useCachedData, type CachedState } from '../../lib/useCachedData'
 import { useNow } from '../../lib/useNow'
-import { fetchForecast, fetchScores, MIN_SCORE_DAYS } from './api'
+import { fetchForecast, fetchScores, MIN_SCORE_HOURS } from './api'
 import { fetchNowcast, type Nowcast } from './nowcast'
 import type { Forecast, HourPoint, Scores, Warning } from './types'
 import { fetchWarnings } from './warnings'
@@ -28,7 +28,7 @@ export function WeatherProvider({ children }: { children: ReactNode }) {
   const place = settings.place
 
   const scores = useCachedData('scores', fetchScores, 60 * MIN)
-  const scoreKey = place.isHome && scores.data && scores.data.daysCollected >= MIN_SCORE_DAYS ? scores.data.updated : 'prior'
+  const scoreKey = place.isHome && scores.data && scores.data.hoursScored >= MIN_SCORE_HOURS ? scores.data.updated : 'prior'
   const forecast = useCachedData(`fc:${place.id}:${scoreKey}`, (s) => fetchForecast(place, scores.data, s), 30 * MIN)
   // Radar moves fast: refresh it every 10 minutes while the page is open.
   const nowcast = useCachedData(isJapan(place) ? `nc:${place.id}` : null, (s) => fetchNowcast(place, s), 4 * MIN, 10 * MIN)

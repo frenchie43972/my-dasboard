@@ -38,9 +38,10 @@ These are the decisions agreed with the owner. If something here changes, update
 - The best local model is chosen automatically by location. The nowcast is best in Japan and the US and coarser elsewhere.
 
 ### Accuracy scoreboard (Zushi only)
-- The hourly GitHub Actions job saves each model's forecast, then scores it against the nearest JMA AMeDAS station's observations and radar
+- A GitHub Actions job (twice a day) scores what each model forecast a day ahead (Open-Meteo's previous-runs archive) against JMA's official records at the two nearest stations, Tsujido and Miura (12 to 14 km away). Both sources are archives, so a skipped run is filled in by the next one
+- The record goes back one year; scores and weights use the last 90 days. No radar (JMA publishes no radar archive we know of), and no gust scores for JMA or ECMWF (not in the archive)
 - Rankings focus on rain timing and gusts. The combined forecast gives more weight to the models that score best.
-- Shows a small notice while data is collecting, for example: "Learning Zushi's weather: day 9 of about 14 to 28." It hides once there is enough data.
+- Shows a small notice while data is collecting, for example: "Learning Zushi's weather: 200 of about 672 hours scored." It hides once there is enough data.
 
 ## Google Calendar
 - The owner's Google account only, read-only (`calendar.readonly`), signed in through Google Identity Services in the browser

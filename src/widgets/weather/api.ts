@@ -37,7 +37,7 @@ export const FORECAST_DAYS = 10
 export const DATA_BASE = 'https://raw.githubusercontent.com/frenchie43972/my-dasboard/data'
 
 /** Scores start steering the combined forecast after this many days of data. */
-export const MIN_SCORE_DAYS = 14
+export const MIN_SCORE_HOURS = 14 * 24
 
 interface OMResponse {
   timezone: string
@@ -75,7 +75,7 @@ export async function fetchForecast(place: Place, scores: Scores | null, signal:
   const models = modelsFor(place)
   let weights = priorWeights(place, models)
   let weightSource: Forecast['weightSource'] = 'prior'
-  if (place.isHome && scores && scores.daysCollected >= MIN_SCORE_DAYS) {
+  if (place.isHome && scores && scores.hoursScored >= MIN_SCORE_HOURS) {
     const scored = Object.fromEntries(models.map((m) => [m, scores.models[m]?.weight ?? 0]))
     if (Object.values(scored).some((x) => x > 0)) {
       // Keep every model in play a little so one bad week can't silence it.

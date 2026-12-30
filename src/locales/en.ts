@@ -176,9 +176,9 @@ const en = {
     legend: 'mm/h',
   },
   accuracy: {
-    learning: "Learning Zushi's weather: day {{day}} of about 14–28. Rankings get reliable after that.",
+    learning: "Learning Zushi's weather: {{hours}} of about {{target}} hours scored. Rankings get reliable after that.",
     notStarted: 'Accuracy tracking starts once the data collector is running on GitHub.',
-    ready: 'Based on {{days}} days ({{hours}} hours scored).',
+    ready: 'Based on the last {{days}} days ({{hours}} hours scored), measured at two weather stations nearby.',
     model: 'Model',
     rain: 'Rain timing',
     gust: 'Gust error',

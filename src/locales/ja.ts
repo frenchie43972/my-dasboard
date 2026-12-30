@@ -178,9 +178,9 @@ const ja: Messages = {
     legend: 'mm/h',
   },
   accuracy: {
-    learning: '逗子の天気を学習中：{{day}}日目（14〜28日程度で信頼できる順位になります）。',
+    learning: '逗子の天気を学習中：約{{target}}時間のうち{{hours}}時間分を評価済み（その後、信頼できる順位になります）。',
     notStarted: 'GitHub でデータ収集が始まると精度の記録を開始します。',
-    ready: '{{days}}日間のデータに基づく（{{hours}}時間分を評価）。',
+    ready: '直近{{days}}日間（{{hours}}時間分）を、近くの2か所の気象観測所の記録で評価。',
     model: 'モデル',
     rain: '雨の的中率',
     gust: '突風の誤差',
